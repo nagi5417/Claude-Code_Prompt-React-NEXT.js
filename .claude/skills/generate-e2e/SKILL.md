@@ -40,3 +40,4 @@ model: sonnet
 - `tests/e2e/$ARGUMENTS.spec.ts` が存在
 - Page Object が配置されている（必要な場合）
 - 全テストシナリオが通過
+- 該当する `tasks/*.md` の対象ファイル行を `- [x]` に更新済み（タスクファイルが無い場合はスキップ）

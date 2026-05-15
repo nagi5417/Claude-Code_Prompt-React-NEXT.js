@@ -47,3 +47,4 @@ export const Empty: Story = { args: { data: [] } };
 - ストーリーファイルが対象コンポーネントと同階層に存在
 - Default、各バリアント、各状態のストーリーが含まれている
 - `satisfies Meta<typeof Component>` で型安全に定義されている
+- 該当する `tasks/*.md` の対象ファイル行を `- [x]` に更新済み（タスクファイルが無い場合はスキップ）
