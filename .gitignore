@@ -12,6 +12,7 @@ node_modules/
 # Next.js
 .next/
 out/
+next-env.d.ts
 
 # Environment
 .env
@@ -25,3 +26,22 @@ out/
 # OS
 .DS_Store
 Thumbs.db
+
+# Build
+dist/
+build/
+
+# Prisma
+prisma/*.db
+prisma/*.db-journal
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# pnpm
+.pnpm-debug.log*
+
+# TypeScript incremental build
+tsconfig.tsbuildinfo

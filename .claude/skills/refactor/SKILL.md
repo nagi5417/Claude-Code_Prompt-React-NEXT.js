@@ -36,3 +36,4 @@ model: sonnet
 - `pnpm test -- --run` で全テスト通過（リファクタリング前と同じ結果）
 - `pnpm lint` がエラーなし
 - `npx tsc --noEmit` がエラーなし
+- 該当する `tasks/*.md` の対象ファイル行を `- [x]` に更新済み（タスクファイルが無い場合はスキップ）

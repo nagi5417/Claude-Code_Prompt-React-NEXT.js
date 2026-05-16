@@ -43,6 +43,6 @@ Next.js 15 App Router + TypeScript strict + Prisma ORM + Tailwind CSS のモノ�
 - `lib/`: ユーティリティ、API クライアント、共有ロジック
 - `prisma/`: データベーススキーマとマイグレーション
 - `tests/`: テストファイル
-- `tasks/`: タスク管理と学びの記録（todo.md, lessons.md）
+- `tasks/`: 機能別タスクファイル（`<YYYYMMDD>_<feature-slug>.md`、`/plan` で生成）と学びの記録（lessons.md）。テンプレートは `tasks/TEMPLATE.md`
 
 DB スキーマの詳細は `prisma/schema.prisma` を参照。

@@ -41,6 +41,7 @@ model: sonnet
 - [ ] Storybook 導入時のみ `index.stories.tsx` が存在
 - [ ] `pnpm lint` エラーなし
 - [ ] `npx tsc --noEmit` エラーなし
+- [ ] 該当する `tasks/*.md` の対象ファイル行を `- [x]` に更新済み（タスクファイルが無い場合はスキップ）
 
 ## 判断基準
 
