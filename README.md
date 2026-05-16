@@ -1,6 +1,8 @@
-# Claude Code プロンプト集 — Next.js 15 テンプレート
+# Claude Code / Codex プロンプト集 — Next.js 15 テンプレート
 
-Next.js 15 App Router + TypeScript strict + Prisma ORM + Tailwind CSS プロジェクト用の Claude Code 設定テンプレート。
+Next.js 15 App Router + TypeScript strict + Prisma ORM + Tailwind CSS プロジェクト用の AI コーディング設定テンプレートです。
+
+Claude Code 互換の `.claude/*` は維持しつつ、Codex の能力を最大限使うために `AGENTS.md`, `.agents/skills`, `.codex/*` を追加しています。
 
 ## セットアップ
 
@@ -14,11 +16,28 @@ pnpm install
 
 # Claude Code を起動
 claude
+
+# Codex を起動
+codex
 ```
 
 ## ディレクトリ構成
 
 ```
+AGENTS.md                       # Codex 専用の一次プロンプト
+CLAUDE.md                       # Claude Code 専用の一次プロンプト
+.agents/
+└── skills/                     # Codex 用スキル（$requirements など）
+.codex/
+├── agents/                     # Codex custom agents（4件）
+│   ├── code-reviewer.toml
+│   ├── test-engineer.toml
+│   ├── auditor.toml
+│   └── design-to-code.toml
+├── hooks/                      # Codex hooks 用スクリプト
+├── hooks.json                  # Codex hooks 設定
+└── rules/
+    └── default.rules           # Codex rules
 .claude/
 ├── skills/                    # スラッシュコマンド＆自動スキル（14件）
 │   ├── requirements/
@@ -48,7 +67,24 @@ claude
 ├── hooks/                     # フック用スクリプト
 │   └── format-and-lint.sh
 └── settings.json              # 権限・フック設定
+docs/ai/
+├── common-rules.md             # Claude Code / Codex 共通ルール
+└── codex-guide.md              # Codex 運用ガイド
 ```
+
+## Codex の使い方
+
+Codex では `AGENTS.md` が一次プロンプトです。Claude Code 用の `.claude/*` とは分けて、探索優先、差分保護、検証ループ、サブエージェント利用方針を Codex 向けに最適化しています。
+
+| 用途 | Codex | Claude Code |
+| --- | --- | --- |
+| 一次プロンプト | `AGENTS.md` | `CLAUDE.md` |
+| スキル | `.agents/skills/*` | `.claude/skills/*` |
+| 呼び出し例 | `$plan ユーザー認証` | `/plan ユーザー認証` |
+| エージェント | `.codex/agents/*.toml` | `.claude/agents/*.md` |
+| hooks / rules | `.codex/hooks.json`, `.codex/rules/default.rules` | `.claude/settings.json` |
+
+Codex の詳細な運用方法は [docs/ai/codex-guide.md](docs/ai/codex-guide.md) を参照してください。
 
 ## デザイン連携
 
@@ -58,47 +94,49 @@ claude
 - **Figma URL 起点**: Figma の URL を貼り付け → `mcp__claude_ai_Figma__*` ツール群でデザインコンテキスト・トークン・スクリーンショットを取得 → 実装
 - **デザインなし起点**: UI 要件から `claude.ai/design` に貼り付け可能なプロンプトを作成。`/requirements` でも同等のプロンプトを `docs/design-prompts/` に出力可能
 
+Codex では Figma URL、スクリーンショット、handoff 仕様をチャットに渡し、`design-to-code` custom agent で Next.js / Tailwind / shadcn/ui の実装へ変換します。
+
 ## スキル一覧
 
-スラッシュコマンドで呼び出せます。Claude が状況を判断して自動で使うこともあります。
+Claude Code ではスラッシュコマンド、Codex では `$skill-name` 形式で呼び出します。
 
 ### コード生成
 
-| コマンド              | 説明                           | 例                                                |
-| --------------------- | ------------------------------ | ------------------------------------------------- |
-| `/generate-component` | React コンポーネント一式を生成 | `/generate-component Button`                      |
-| `/generate-api-route` | REST API ルートハンドラを生成  | `/generate-api-route users`                       |
-| `/generate-types`     | ドメインの型定義を生成         | `/generate-types user`                            |
-| `/generate-migration` | Prisma マイグレーションを生成  | `/generate-migration add-user-avatar`             |
-| `/generate-story`     | Storybook ストーリーを生成     | `/generate-story src/components/Button/index.tsx` |
+| Claude Code | Codex | 説明 | 例 |
+| --- | --- | --- | --- |
+| `/generate-component` | `$generate-component` | React コンポーネント一式を生成 | `$generate-component Button` |
+| `/generate-api-route` | `$generate-api-route` | REST API ルートハンドラを生成 | `$generate-api-route users` |
+| `/generate-types` | `$generate-types` | ドメインの型定義を生成 | `$generate-types user` |
+| `/generate-migration` | `$generate-migration` | Prisma マイグレーションを生成 | `$generate-migration add-user-avatar` |
+| `/generate-story` | `$generate-story` | Storybook ストーリーを生成 | `$generate-story src/components/Button/index.tsx` |
 
 ### テスト生成
 
-| コマンド         | 説明                        | 例                                               |
-| ---------------- | --------------------------- | ------------------------------------------------ |
-| `/generate-test` | ユニットテストを生成        | `/generate-test src/components/Button/index.tsx` |
-| `/generate-e2e`  | Playwright E2E テストを生成 | `/generate-e2e auth-flow`                        |
+| Claude Code | Codex | 説明 | 例 |
+| --- | --- | --- | --- |
+| `/generate-test` | `$generate-test` | ユニットテストを生成 | `$generate-test src/components/Button/index.tsx` |
+| `/generate-e2e` | `$generate-e2e` | Playwright E2E テストを生成 | `$generate-e2e auth-flow` |
 
 ### 分析
 
-| コマンド        | 説明                                                  | 例                                       |
-| --------------- | ----------------------------------------------------- | ---------------------------------------- |
-| `/requirements` | 要件定義書と Claude Design 用プロンプトを生成         | `/requirements ユーザープロフィール編集` |
-| `/code-review`  | ブランチ差分のコードレビュー                          | `/code-review`                           |
-| `/investigate`  | 要件調査と方針策定                                    | `/investigate ユーザー認証の実装`        |
-| `/plan`         | 実装計画の策定（`tasks/<date>_<slug>.md` も自動生成） | `/plan ユーザー認証の実装`               |
-| `/refactor`     | リファクタリング                                      | `/refactor src/lib/api-client.ts`        |
+| Claude Code | Codex | 説明 | 例 |
+| --- | --- | --- | --- |
+| `/requirements` | `$requirements` | 要件定義書とデザイン生成用プロンプトを生成 | `$requirements ユーザープロフィール編集` |
+| `/code-review` | `$code-review` | ブランチ差分のコードレビュー | `$code-review` |
+| `/investigate` | `$investigate` | 要件調査と方針策定 | `$investigate ユーザー認証の実装` |
+| `/plan` | `$plan` | 実装計画の策定（`tasks/<date>_<slug>.md` も自動生成） | `$plan ユーザー認証の実装` |
+| `/refactor` | `$refactor` | リファクタリング | `$refactor src/lib/api-client.ts` |
 
 ### Git 操作
 
-| コマンド     | 説明                            | 例           |
-| ------------ | ------------------------------- | ------------ |
-| `/commit`    | Conventional Commits でコミット | `/commit`    |
-| `/create-pr` | GitHub PR を作成                | `/create-pr` |
+| Claude Code | Codex | 説明 | 例 |
+| --- | --- | --- | --- |
+| `/commit` | `$commit` | Conventional Commits でコミット | `$commit` |
+| `/create-pr` | `$create-pr` | GitHub PR を作成 | `$create-pr` |
 
 ## エージェント一覧
 
-Claude が必要に応じて自動委任します。手動で指示することもできます。
+Claude Code と Codex のどちらでも、必要に応じて専門エージェントへ委任できます。Codex では `.codex/agents/*.toml` を使います。
 
 | エージェント   | 役割                                       | モデル | 呼び出し例                                                                   |
 | -------------- | ------------------------------------------ | ------ | ---------------------------------------------------------------------------- |
@@ -120,7 +158,7 @@ Claude が必要に応じて自動委任します。手動で指示すること�
 
 ## 自動化（Hooks）
 
-`settings.json` で以下が自動実行されます。
+Claude Code は `.claude/settings.json`、Codex は `.codex/hooks.json` と `.codex/rules/default.rules` で自動化と安全制御を行います。
 
 | タイミング         | 処理                                             |
 | ------------------ | ------------------------------------------------ |
@@ -129,12 +167,14 @@ Claude が必要に応じて自動委任します。手動で指示すること�
 | Git push 前        | main/master への直接 push ブロック               |
 | セッション終了時   | `npx tsc --noEmit` 型チェック                    |
 
+Codex 側は `package.json` が存在する場合に、編集後の Prettier / ESLint と Stop 時の `npx tsc --noEmit` を実行します。テンプレートだけの状態で `package.json` が無い場合は、これらのコード系検証をスキップします。
+
 ## タスク管理
 
-`/plan <slug>` 実行時に、設計判断・リスク・見積を `docs/plan/<slug>.md` に出力するのと併せて、**変更対象ファイルをチェックボックス列挙したタスクファイル** `tasks/<YYYYMMDD>_<feature-slug>.md` を自動生成します。
+`/plan <slug>` または `$plan <slug>` 実行時に、設計判断・リスク・見積を `docs/plan/<slug>.md` に出力するのと併せて、**変更対象ファイルをチェックボックス列挙したタスクファイル** `tasks/<YYYYMMDD>_<feature-slug>.md` を自動生成します。
 
 - `tasks/TEMPLATE.md` がコピペ用テンプレート（実運用ファイルではない）
-- `/generate-*` / `/refactor` 各スキルは、生成完了時に該当 tasks ファイルの対象ファイル行を `[x]` に更新
+- `/generate-*` / `$generate-*` / `/refactor` / `$refactor` 各スキルは、生成完了時に該当 tasks ファイルの対象ファイル行を `[x]` に更新
 - 詳細仕様は [.claude/skills/plan/references/task-file-template.md](.claude/skills/plan/references/task-file-template.md) を参照
 - コミット前にタスクファイルの全項目が `[x]` か確認する運用（将来的に hook 化検討）
 
@@ -161,42 +201,43 @@ Claude が必要に応じて自動委任します。手動で指示すること�
 ## 開発ワークフロー
 
 ```
-0. 要件       /requirements ユーザープロフィール編集機能
+0. 要件       /requirements または $requirements ユーザープロフィール編集機能
               → docs/requirements/ と docs/design-prompts/ を生成
-1. 調査       /investigate ユーザープロフィール編集機能
-2. 計画       /plan ユーザープロフィール編集機能
+1. 調査       /investigate または $investigate ユーザープロフィール編集機能
+2. 計画       /plan または $plan ユーザープロフィール編集機能
               → docs/plan/ と tasks/<date>_<slug>.md を自動生成
-3. 実装       Claude に直接依頼、または /generate-component / /generate-api-route
+3. 実装       AI に直接依頼、または /generate-component / $generate-component
               → generate-* が完了時にタスクファイルのチェックを更新
-4. テスト     /generate-test と /generate-e2e
-5. レビュー   /code-review
-6. コミット   /commit
-7. PR 作成    /create-pr
+4. テスト     /generate-test または $generate-test
+5. レビュー   /code-review または $code-review
+6. コミット   /commit または $commit
+7. PR 作成    /create-pr または $create-pr
 ```
 
 ## スキル連携フロー
 
-要件定義からリリースまでのスキルは下記の順で連携します。各ステップの成果物は次のステップの入力になります。
+要件定義からリリースまでのスキルは下記の順で連携します。Claude Code は `/skill`、Codex は `$skill` で同じ流れを使います。
 
 ```
-/requirements
+/requirements または $requirements
    │ → docs/requirements/<date>_<slug>.md
    │ → docs/design-prompts/<date>_<slug>.md（claude.ai/design に貼り付け）
    ▼
 claude.ai/design or Figma（デザイン生成）
-   │ → Send to Claude Code or Figma URL
+   │ → handoff 仕様 or Figma URL
    ▼
-/investigate
+/investigate または $investigate
    │ → docs/investigate/<slug>.md（技術調査・方針）
    ▼
-/plan
+/plan または $plan
    │ → docs/plan/<slug>.md（設計判断・リスク・見積）
    │ → tasks/<date>_<slug>.md（変更ファイルのチェックリスト）
    ▼
-/generate-* （component, api-route, test, e2e, story, types, migration, refactor）
+/generate-* または $generate-* （component, api-route, test, e2e, story, types, migration, refactor）
    │ → 実装 + tasks の該当行を [x] に更新
    ▼
 /code-review → /commit → /create-pr
+$code-review → $commit → $create-pr
 ```
 
 詳細は [docs/dev-workflow.md](docs/dev-workflow.md) を参照してください。

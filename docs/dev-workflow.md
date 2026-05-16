@@ -1,6 +1,6 @@
 # React + Next.js アプリ開発ワークフロー
 
-要件定義からデザイン生成、フロントエンド実装、バックエンド開発、テスト、リリースまでの全体フローを解説します。Claude Design 主軸・Figma 併存の構成です。
+要件定義からデザイン生成、フロントエンド実装、バックエンド開発、テスト、リリースまでの全体フローを解説します。Claude Code と Codex の両対応構成です。
 
 ---
 
@@ -8,24 +8,25 @@
 
 1. [開発フロー全体像](#1-開発フロー全体像)
 2. [全体スキル連携フロー](#全体スキル連携フロー)
-3. [フェーズ0: 環境セットアップ](#フェーズ0-環境セットアップ)
-4. [フェーズ1: リポジトリ準備](#フェーズ1-リポジトリ準備)
-5. [フェーズ1.5: 要件定義とデザインプロンプト生成（/requirements）](#フェーズ15-要件定義とデザインプロンプト生成requirements)
-6. [フェーズ2: Claude Design or Figma からデザインを読み取る](#フェーズ2-claude-design-or-figma-からデザインを読み取る)
-7. [フェーズ2.5: タスクファイル生成（/plan の出力）](#フェーズ25-タスクファイル生成plan-の出力)
-8. [フェーズ3: フロントエンド実装](#フェーズ3-フロントエンド実装)
-9. [フェーズ4: バックエンド実装](#フェーズ4-バックエンド実装)
-10. [フェーズ5: テスト](#フェーズ5-テスト)
-11. [フェーズ6: コミット・PR・リリース](#フェーズ6-コミットprリリース)
-12. [よくあるエラーと解決策](#よくあるエラーと解決策)
-13. [実行コマンド早見表](#実行コマンド早見表)
+3. [Codex 推奨フロー](#codex-推奨フロー)
+4. [フェーズ0: 環境セットアップ](#フェーズ0-環境セットアップ)
+5. [フェーズ1: リポジトリ準備](#フェーズ1-リポジトリ準備)
+6. [フェーズ1.5: 要件定義とデザインプロンプト生成（/requirements）](#フェーズ15-要件定義とデザインプロンプト生成requirements)
+7. [フェーズ2: Claude Design or Figma からデザインを読み取る](#フェーズ2-claude-design-or-figma-からデザインを読み取る)
+8. [フェーズ2.5: タスクファイル生成（/plan の出力）](#フェーズ25-タスクファイル生成plan-の出力)
+9. [フェーズ3: フロントエンド実装](#フェーズ3-フロントエンド実装)
+10. [フェーズ4: バックエンド実装](#フェーズ4-バックエンド実装)
+11. [フェーズ5: テスト](#フェーズ5-テスト)
+12. [フェーズ6: コミット・PR・リリース](#フェーズ6-コミットprリリース)
+13. [よくあるエラーと解決策](#よくあるエラーと解決策)
+14. [実行コマンド早見表](#実行コマンド早見表)
 
 ---
 
 ## 1. 開発フロー全体像
 
 ```
-[要件定義 (/requirements)]
+[要件定義 (/requirements or $requirements)]
       │
       │ docs/requirements/<date>_<slug>.md + docs/design-prompts/<date>_<slug>.md
       ▼
@@ -34,7 +35,7 @@
       │ Claude Design handoff bundle (Send to Claude Code)
       │   or Figma MCP (mcp__claude_ai_Figma__*) でデザイン読み取り
       ▼
-[技術調査 (/investigate) → 実装計画 (/plan)]
+[技術調査 (/investigate or $investigate) → 実装計画 (/plan or $plan)]
       │
       │ docs/plan/<slug>.md + tasks/<date>_<slug>.md（変更ファイルのチェックリスト）
       ▼
@@ -66,42 +67,63 @@
 
 ## 全体スキル連携フロー
 
-要件定義からリリースまで、Claude Code のスキルは下記の順に連携します。各ステップの成果物は次のステップの入力になります。
+要件定義からリリースまで、Claude Code / Codex のスキルは下記の順に連携します。Claude Code は `/skill`、Codex は `$skill` で呼び出します。
 
 ```
-/requirements <feature>
+/requirements <feature> または $requirements <feature>
    │  → docs/requirements/<date>_<slug>.md
    │  → docs/design-prompts/<date>_<slug>.md（claude.ai/design に貼り付け）
    ▼
-（claude.ai/design or Figma でデザイン生成 → Send to Claude Code or URL 貼り付け）
+（claude.ai/design or Figma でデザイン生成 → handoff 仕様 or URL 貼り付け）
    │
    ▼
-/investigate <slug>
+/investigate <slug> または $investigate <slug>
    │  → docs/investigate/<slug>.md（技術調査・方針）
    ▼
-/plan <slug>
+/plan <slug> または $plan <slug>
    │  → docs/plan/<slug>.md（設計判断・リスク・見積）
    │  → tasks/<date>_<slug>.md（変更ファイルのチェックリスト）
    ▼
 /generate-component, /generate-api-route, /generate-test, ...
+$generate-component, $generate-api-route, $generate-test, ...
    │  → 実装＋ tasks/<date>_<slug>.md の該当行を [x] に更新
    ▼
-/code-review
+/code-review または $code-review
    │  → 差分レビュー
    ▼
 /commit → /create-pr
+$commit → $create-pr
    → コミット → PR 作成
 ```
 
-| ステップ      | スキル                                       | 成果物                                          |
+| ステップ      | Claude Code / Codex                          | 成果物                                          |
 | ------------- | -------------------------------------------- | ----------------------------------------------- |
-| 要件定義      | `/requirements`                              | `docs/requirements/`, `docs/design-prompts/`    |
+| 要件定義      | `/requirements` / `$requirements`            | `docs/requirements/`, `docs/design-prompts/`    |
 | デザイン      | claude.ai/design or Figma                    | handoff bundle / Figma URL                      |
-| 技術調査      | `/investigate`                               | `docs/investigate/<slug>.md`                    |
-| 実装計画      | `/plan`                                      | `docs/plan/<slug>.md`, `tasks/<date>_<slug>.md` |
-| 実装          | `/generate-*`, `design-to-code` エージェント | 実装ファイル群 + tasks の該当行 `[x]` 化        |
-| レビュー      | `/code-review`                               | 差分指摘                                        |
-| コミット / PR | `/commit`, `/create-pr`                      | Conventional Commits / GitHub PR                |
+| 技術調査      | `/investigate` / `$investigate`              | `docs/investigate/<slug>.md`                    |
+| 実装計画      | `/plan` / `$plan`                            | `docs/plan/<slug>.md`, `tasks/<date>_<slug>.md` |
+| 実装          | `/generate-*` / `$generate-*`                | 実装ファイル群 + tasks の該当行 `[x]` 化        |
+| レビュー      | `/code-review` / `$code-review`              | 差分指摘                                        |
+| コミット / PR | `/commit` / `$commit`, `/create-pr` / `$create-pr` | Conventional Commits / GitHub PR       |
+
+---
+
+## Codex 推奨フロー
+
+Codex では `AGENTS.md` を一次プロンプトとして読み、`.agents/skills` と `.codex/agents` を使います。Claude Code 用の `.claude/*` は互換維持のため残します。
+
+```bash
+# プロジェクトルートで Codex を起動
+codex
+```
+
+1. Codex が `AGENTS.md` を読み、`docs/ai/common-rules.md` と `tasks/lessons.md` を必要に応じて参照する。
+2. 要件整理は `$requirements <機能名>`、技術調査は `$investigate <機能名>`、実装計画は `$plan <機能名>` を使う。
+3. 実装が大きい場合は `.codex/agents/*.toml` の custom agent に、レビュー・テスト・監査・デザイン変換を分担させる。
+4. `.codex/hooks.json` と `.codex/rules/default.rules` で、危険操作や main/master への直接 push を抑止する。
+5. 実装後は変更内容に応じて `pnpm lint`、`npx tsc --noEmit`、`pnpm test`、`pnpm build` を実行する。
+
+Codex 固有の詳しい運用は [docs/ai/codex-guide.md](ai/codex-guide.md) を参照してください。
 
 ---
 
@@ -129,6 +151,7 @@ git -v
 | -------------------------------- | --------------------------- |
 | VS Code / Cursor                 | コードエディタ              |
 | Claude Code (`claude` コマンド)  | AI コーディングアシスタント |
+| Codex (`codex` コマンド)         | AI コーディングアシスタント |
 | Figma (ブラウザ or デスクトップ) | デザイン確認                |
 
 ---
@@ -137,7 +160,7 @@ git -v
 
 ### 1-1. テンプレートリポジトリのクローン
 
-今回は Claude Code 用の Next.js テンプレートを使用しました。
+今回は Claude Code / Codex 両対応の Next.js テンプレートを使用します。
 
 ```bash
 # テンプレートをクローン
@@ -157,12 +180,15 @@ cd Claude-Code_Prompt-React-NEXT.js
 ├── rules/           # パスベースコーディングルール
 └── settings.json    # チーム共通設定
 CLAUDE.md            # プロジェクト全体の指示
+AGENTS.md            # Codex 専用の一次プロンプト
+.agents/             # Codex 用スキル
+.codex/              # Codex custom agents / hooks / rules
 docs/                # ドキュメント
 src/                 # ソースコード（空）
 tests/               # テスト（空）
 ```
 
-> **ポイント:** このテンプレートには `.claude/` フォルダにチーム規約・エージェント・コマンドが定義済みで、Claude Code が自動的に参照します。
+> **ポイント:** Claude Code は `CLAUDE.md` と `.claude/`、Codex は `AGENTS.md` と `.agents/` / `.codex/` を参照します。共通ルールは `docs/ai/common-rules.md` に分離しています。
 
 ### 1-2. Claude Code の起動
 

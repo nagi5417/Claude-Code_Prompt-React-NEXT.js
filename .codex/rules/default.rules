@@ -1,0 +1,92 @@
+# Codex rules は Starlark 形式です。
+# hooks でも同じ方針を検査しますが、外部実行の承認判断は rules 側で明示します。
+
+prefix_rule(
+    pattern = ["rm", "-rf"],
+    decision = "forbidden",
+    justification = "破壊的な削除はユーザー承認なしでも実行不可です。対象を確認し、必要なら個別ファイル単位で相談してください。",
+    match = [
+        "rm -rf .next",
+        "rm -rf node_modules",
+    ],
+    not_match = [
+        "rm -r .next/cache",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "既存変更を失うため禁止です。差分確認後、ユーザーに明示的な承認を取ってください。",
+    match = [
+        "git reset --hard",
+        "git reset --hard HEAD",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", "--"],
+    decision = "forbidden",
+    justification = "既存変更を戻す操作は禁止です。必要な場合は対象ファイルと理由をユーザーに確認してください。",
+    match = [
+        "git checkout -- README.md",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "push", "origin", ["main", "master"]],
+    decision = "forbidden",
+    justification = "main/master への直接 push は禁止です。作業ブランチと PR を使ってください。",
+    match = [
+        "git push origin main",
+        "git push origin master",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "push", "-u", "origin", ["main", "master"]],
+    decision = "forbidden",
+    justification = "main/master への直接 push は禁止です。作業ブランチと PR を使ってください。",
+    match = [
+        "git push -u origin main",
+        "git push -u origin master",
+    ],
+)
+
+prefix_rule(
+    pattern = ["npx", "prisma", "migrate", "reset"],
+    decision = "forbidden",
+    justification = "DB を破壊する可能性があるため禁止です。必要な場合はユーザーに明示的な承認を取ってください。",
+    match = [
+        "npx prisma migrate reset",
+    ],
+)
+
+prefix_rule(
+    pattern = ["prisma", "migrate", "reset"],
+    decision = "forbidden",
+    justification = "DB を破壊する可能性があるため禁止です。必要な場合はユーザーに明示的な承認を取ってください。",
+    match = [
+        "prisma migrate reset",
+    ],
+)
+
+prefix_rule(
+    pattern = ["pnpm", "install"],
+    decision = "prompt",
+    justification = "依存関係の取得や lockfile 変更が発生するため、実行前に確認します。",
+    match = [
+        "pnpm install",
+        "pnpm install zod",
+    ],
+)
+
+prefix_rule(
+    pattern = ["npm", "install"],
+    decision = "prompt",
+    justification = "このテンプレートは pnpm 前提です。npm install が必要か確認します。",
+    match = [
+        "npm install",
+        "npm install react",
+    ],
+)
