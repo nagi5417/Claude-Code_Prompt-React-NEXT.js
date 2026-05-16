@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Colors */
+  --primary: #7B6FB5;
+  --primary-foreground: #FFFFFF;
+
+  --background: #F7F7F8;
+  --foreground: #1A1A1A;
+
+  --card: #FFFFFF;
+  --card-foreground: #1A1A1A;
+
+  --popover: #FFFFFF;
+  --popover-foreground: #1A1A1A;
+
+  --secondary: #F0F0F2;
+  --secondary-foreground: #1A1A1A;
+
+  --muted: #E0E0E0;
+  --muted-foreground: #666666;
+
+  --accent: #F0EFFA;
+  --accent-foreground: #1A1A1A;
+
+  --destructive: #E57373;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #E5E5E5;
+  --input: #E5E5E5;
+  --ring: #7B6FB5;
+
+  /* Chart Colors */
+  --chart-1: #7B6FB5;
+  --chart-2: #86A69D;
+  --chart-3: #E0AFA0;
+  --chart-4: #F2C94C;
+  --chart-5: #E57373;
+
+  /* Emotion Colors */
+  --emotion-happy: #F4A261;
+  --emotion-sad: #6096BA;
+  --emotion-angry: #E76F51;
+  --emotion-calm: #2A9D8F;
+  --emotion-anxious: #7B6FB5;
+  --emotion-neutral: #8D99AE;
+
+  /* Radius */
+  --radius: 12px;
+
+  /* Font Size */
+  --font-size: 16px;
+
+  /* Shadows */
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-modal: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.dark {
+  --primary: #B0A8D8;
+  --primary-foreground: #1A1A2E;
+
+  --background: #161622;
+  --foreground: #EDEDF0;
+
+  --card: #1E1E30;
+  --card-foreground: #EDEDF0;
+
+  --popover: #1E1E30;
+  --popover-foreground: #EDEDF0;
+
+  --secondary: #2A2A40;
+  --secondary-foreground: #EDEDF0;
+
+  --muted: #3A3A52;
+  --muted-foreground: #ABABC0;
+
+  --accent: #2A2940;
+  --accent-foreground: #EDEDF0;
+
+  --destructive: #E57373;
+  --destructive-foreground: #FFFFFF;
+
+  --border: #2E2E44;
+  --input: #3A3A52;
+  --ring: #B0A8D8;
+
+  --chart-1: #B0A8D8;
+  --chart-2: #86A69D;
+  --chart-3: #E0AFA0;
+  --chart-4: #F2C94C;
+  --chart-5: #E57373;
+
+  --emotion-happy: #F4A261;
+  --emotion-sad: #6096BA;
+  --emotion-angry: #E76F51;
+  --emotion-calm: #2A9D8F;
+  --emotion-anxious: #B0A8D8;
+  --emotion-neutral: #8D99AE;
+
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-modal: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-switch-background: var(--input);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-emotion-happy: var(--emotion-happy);
+  --color-emotion-sad: var(--emotion-sad);
+  --color-emotion-angry: var(--emotion-angry);
+  --color-emotion-calm: var(--emotion-calm);
+  --color-emotion-anxious: var(--emotion-anxious);
+  --color-emotion-neutral: var(--emotion-neutral);
+
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+
+  --font-sans: 'Inter', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: var(--font-size, 16px);
+    transition: background-color 0.3s ease, color 0.3s ease, font-size 0.2s ease;
+  }
+
+  .text-xs { font-size: calc(var(--font-size, 16px) * 0.75); line-height: 1.5; }
+  .text-sm { font-size: calc(var(--font-size, 16px) * 0.875); line-height: 1.5; }
+  .text-base { font-size: var(--font-size, 16px); line-height: 1.5; }
+  .text-lg { font-size: calc(var(--font-size, 16px) * 1.25); line-height: 1.4; }
+  .text-xl { font-size: calc(var(--font-size, 16px) * 1.5); line-height: 1.3; }
+
+  h1 { @apply text-xl font-bold; }
+  h2 { @apply text-lg font-bold; }
+  h3 { @apply text-base font-bold; }
+  h4 { @apply text-sm font-bold; }
+
+  * {
+    border-radius: var(--radius);
+  }
+
+  .shadow-card { box-shadow: var(--shadow-card); }
+  .shadow-modal { box-shadow: var(--shadow-modal); }
+
+  [data-slot="card"],
+  nav {
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
